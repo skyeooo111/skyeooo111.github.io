@@ -109,7 +109,7 @@ $('.close').addEventListener('pointerenter', event => {
       closeIcon.getAnimations().length) return;
   closeIcon.animate([
     { transform: 'rotate(0deg)', easing: 'cubic-bezier(.4,0,.15,1)' },
-    { transform: 'rotate(377deg)', offset: .70, easing: 'ease-in-out' },
+    { transform: 'rotate(377deg)', offset: .65, easing: 'ease-in-out' },
     { transform: 'rotate(356deg)', offset: .88, easing: 'ease-out' },
     { transform: 'rotate(360deg)' }
   ], 780);
@@ -306,25 +306,16 @@ function applyTheme(theme) {
   document.querySelector('meta[name="theme-color"]').content = dark ? '#131313' : '#ffffff';
 }
 applyTheme('light');
+const liquidToggle = new LiquidToggle(themeButton);
 let themeTransitionActive = false;
 themeButton.addEventListener('click', async () => {
   if (themeTransitionActive) return;
   const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-  if (!reduceMotion.matches) {
-    const direction = theme === 'dark' ? 1 : -1;
-    for (const thumb of themeButton.querySelectorAll('.thumb')) {
-      const incoming = thumb.closest('svg').classList.contains(theme === 'dark' ? 'night' : 'day');
-      const offset = incoming ? -direction * 47 : 0;
-      thumb.getAnimations().forEach(animation => animation.cancel());
-      thumb.animate([
-        { transform: 'translateX(' + offset + 'px)' },
-        { transform: 'translateX(' + (offset + direction * 24) + 'px) scale(1.36,.88)', offset:.5 },
-        { transform: 'translateX(' + (offset + direction * 47) + 'px)' }
-      ], {duration:320, easing:'cubic-bezier(.4,0,.2,1)'});
-    }
-  }
+  themeTransitionActive = true;
+  liquidToggle.setTheme(theme, reduceMotion.matches);
   if (reduceMotion.matches || !document.startViewTransition) {
     applyTheme(theme);
+    themeTransitionActive = false;
     return;
   }
   const bounds = themeButton.getBoundingClientRect();
@@ -344,7 +335,7 @@ themeButton.addEventListener('click', async () => {
       {maskSize: '0px 0px', maskPosition: `${x}px ${y}px`},
       {maskSize: `${size}px ${size}px`, maskPosition: `${x - size / 2}px ${y - size / 2}px`}
     ], {
-      duration: 800,
+      duration: 620,
       easing: 'cubic-bezier(.4,0,.2,1)',
       fill: 'forwards',
       pseudoElement: '::view-transition-new(root)'

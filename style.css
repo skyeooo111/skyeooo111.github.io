@@ -222,3 +222,30 @@ html.theme-revealing::view-transition-new(root) {
   mask-image: radial-gradient(circle closest-side, #000 60%, transparent 100%);
   mask-repeat: no-repeat;
 }
+
+/* The switch responds immediately, independently of the page reveal. */
+.theme svg { transition: opacity 260ms ease; }
+.theme[data-theme="dark"] .day,
+.theme[data-theme="light"] .night { opacity: 0 !important; }
+.theme[data-theme="dark"] .night,
+.theme[data-theme="light"] .day { opacity: 1 !important; }
+.theme { transition: scale 260ms cubic-bezier(.2,.8,.2,1); }
+.theme:active { scale: .96; }
+@media (prefers-reduced-motion: reduce) {
+  .theme, .theme svg { transition: none; }
+}
+
+/* Keep the live switch above the page snapshots so both motions start together. */
+.theme { view-transition-name: theme-switch; }
+::view-transition-group(theme-switch) { animation-duration: 0s; z-index: 3; }
+::view-transition-old(theme-switch) { animation: none; opacity: 0; }
+::view-transition-new(theme-switch) { animation: none; height: 100%; }
+.theme svg { transition-duration: 150ms; }
+
+/* Icons pivot around the knob center; the circle itself stays still. */
+.theme .day .thumb path { transform-box: view-box; transform-origin: 26px 22px; }
+.theme .night .thumb path { transform-box: view-box; transform-origin: 73px 22px; }
+
+
+.theme .day .theme-icon { transform-box: view-box; transform-origin: 26px 22px; }
+.theme .night .theme-icon { transform-box: view-box; transform-origin: 73px 22px; }
