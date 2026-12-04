@@ -306,7 +306,9 @@ function applyTheme(theme) {
   document.querySelector('meta[name="theme-color"]').content = dark ? '#131313' : '#ffffff';
 }
 applyTheme('light');
-themeButton.addEventListener('click', () => {
+let themeTransitionActive = false;
+themeButton.addEventListener('click', async () => {
+  if (themeTransitionActive) return;
   const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
   if (!reduceMotion.matches) {
     const direction = theme === 'dark' ? 1 : -1;
@@ -321,7 +323,40 @@ themeButton.addEventListener('click', () => {
       ], {duration:320, easing:'cubic-bezier(.4,0,.2,1)'});
     }
   }
-  applyTheme(theme);
+  if (reduceMotion.matches || !document.startViewTransition) {
+    applyTheme(theme);
+    return;
+  }
+  const bounds = themeButton.getBoundingClientRect();
+  const x = bounds.left + bounds.width / 2;
+  const y = bounds.top + bounds.height / 2;
+  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  const size = Math.ceil(radius * 2 / .6);
+  themeTransitionActive = true;
+  stopGlide();
+  document.documentElement.classList.add('theme-revealing');
+  let transition;
+  try {
+    transition = document.startViewTransition(() => applyTheme(theme));
+    await transition.ready;
+    // A radial alpha mask feathers the new snapshot without blurring page content.
+    await document.documentElement.animate([
+      {maskSize: '0px 0px', maskPosition: `${x}px ${y}px`},
+      {maskSize: `${size}px ${size}px`, maskPosition: `${x - size / 2}px ${y - size / 2}px`}
+    ], {
+      duration: 800,
+      easing: 'cubic-bezier(.4,0,.2,1)',
+      fill: 'forwards',
+      pseudoElement: '::view-transition-new(root)'
+    }).finished;
+    await transition.finished;
+  } catch {
+    transition?.skipTransition();
+    applyTheme(theme);
+  } finally {
+    document.documentElement.classList.remove('theme-revealing');
+    themeTransitionActive = false;
+  }
 });
 
 const thanksCard = cards[5];

@@ -209,3 +209,16 @@ html[data-theme="light"] .player .vinyl { filter: invert(1); }
 @media (prefers-reduced-motion: reduce) {
   .player .vinyl { animation: none; }
 }
+
+/* Reveal the new theme with a feathered mask centered on the existing switch. */
+html.theme-revealing::view-transition-old(root),
+html.theme-revealing::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html.theme-revealing::view-transition-old(root) { z-index: 1; }
+html.theme-revealing::view-transition-new(root) {
+  z-index: 2;
+  mask-image: radial-gradient(circle closest-side, #000 60%, transparent 100%);
+  mask-repeat: no-repeat;
+}
