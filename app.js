@@ -308,45 +308,49 @@ function applyTheme(theme) {
 applyTheme('light');
 const liquidToggle = new LiquidToggle(themeButton);
 let themeTransitionActive = false;
-themeButton.addEventListener('click', async () => {
+const themePalettes = [
+  ['#133caa', '#146dff', '#85bcff', '#e0eeff'],
+  ['#5520a0', '#a33ae3', '#f493dc', '#fce0f4'],
+  ['#087d70', '#24c9b1', '#92e8e0', '#e0fcf5'],
+  ['#6e5417', '#e8ae38', '#a6dc8a', '#eff8d9'],
+  ['#303d9d', '#7060ee', '#bca0ff', '#eee5ff']
+];
+let lastThemePalette = -1;
+themeButton.addEventListener('click', () => {
   if (themeTransitionActive) return;
   const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-  themeTransitionActive = true;
   liquidToggle.setTheme(theme, reduceMotion.matches);
   if (reduceMotion.matches || !document.startViewTransition) {
     applyTheme(theme);
-    themeTransitionActive = false;
     return;
   }
-  const bounds = themeButton.getBoundingClientRect();
-  const x = bounds.left + bounds.width / 2;
-  const y = bounds.top + bounds.height / 2;
-  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-  const size = Math.ceil(radius * 2 / .6);
-  themeTransitionActive = true;
+  lastThemePalette = (lastThemePalette + 1 + Math.floor(Math.random() * (themePalettes.length - 1))) % themePalettes.length;
   stopGlide();
-  document.documentElement.classList.add('theme-revealing');
-  let transition;
+  // Exact theme-specific configuration from liquid-glass/src/site/theme.ts (MIT).
+  const palette = theme === 'dark'
+    ? {a: [.6845,.4668,.5485], b: [.3523,.3275,.4449], c: [.5,.5,.5], d: [.8777,.2144,.525]}
+    : {a: [.2145,.5587,.8347], b: [.258,.2285,.173], c: [.5,.5,.5], d: [.3511,.9302,.6401]};
   try {
-    transition = document.startViewTransition(() => applyTheme(theme));
-    await transition.ready;
-    // A radial alpha mask feathers the new snapshot without blurring page content.
-    await document.documentElement.animate([
-      {maskSize: '0px 0px', maskPosition: `${x}px ${y}px`},
-      {maskSize: `${size}px ${size}px`, maskPosition: `${x - size / 2}px ${y - size / 2}px`}
-    ], {
-      duration: 620,
-      easing: 'cubic-bezier(.4,0,.2,1)',
-      fill: 'forwards',
-      pseudoElement: '::view-transition-new(root)'
-    }).finished;
-    await transition.finished;
-  } catch {
-    transition?.skipTransition();
+    // The site's theme caller intentionally omits span: center helpers cap it near the header.
+    const {at, keep, above} = SourceSweep.sweepFrom(themeButton, 'center');
+    const played = SourceSweep.sweepPage({
+      at, keep, above,
+      from: 'top',
+      colors: null,
+      work: Promise.resolve(),
+      change: () => applyTheme(theme),
+      tune: {
+        look: 'band', palette,
+        gather: 900, hold: 1.2, strike: 1.2, snap: 440,
+        release: 220, run: 2700, tight: 28, curve: .12,
+        alpha: 1.1, brightness: 1.15, dim: 1.15, swell: .15,
+        tones: 0, soft: 1.2, dusk: .09
+      }
+    });
+    if (!played) applyTheme(theme);
+  } catch (error) {
+    console.error('Theme sweep failed', error);
     applyTheme(theme);
-  } finally {
-    document.documentElement.classList.remove('theme-revealing');
-    themeTransitionActive = false;
   }
 });
 

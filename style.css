@@ -210,7 +210,7 @@ html[data-theme="light"] .player .vinyl { filter: invert(1); }
   .player .vinyl { animation: none; }
 }
 
-/* Reveal the new theme with a feathered mask centered on the existing switch. */
+/* Colored light sits between the two feathered theme snapshots. */
 html.theme-revealing::view-transition-old(root),
 html.theme-revealing::view-transition-new(root) {
   animation: none;
@@ -219,8 +219,7 @@ html.theme-revealing::view-transition-new(root) {
 html.theme-revealing::view-transition-old(root) { z-index: 1; }
 html.theme-revealing::view-transition-new(root) {
   z-index: 2;
-  mask-image: radial-gradient(circle closest-side, #000 60%, transparent 100%);
-  mask-repeat: no-repeat;
+
 }
 
 /* The switch responds immediately, independently of the page reveal. */
@@ -249,3 +248,8 @@ html.theme-revealing::view-transition-new(root) {
 
 .theme .day .theme-icon { transform-box: view-box; transform-origin: 26px 22px; }
 .theme .night .theme-icon { transform-box: view-box; transform-origin: 73px 22px; }
+
+html.theme-revealing::view-transition {
+  background: linear-gradient(155deg, var(--sweep-color-0), var(--sweep-color-1) 42%, var(--sweep-color-2) 74%, var(--sweep-color-0));
+  background-size: 180% 180%;
+}
