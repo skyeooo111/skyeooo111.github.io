@@ -125,7 +125,7 @@ let toast;
 ['passion2580163.cn', '18872962912', 'Oooo111'].forEach((value, index) => {
   const button = document.createElement('button');
   const image = new Image();
-  image.src = 'assets/contact' + index + '.svg';
+  image.src = 'assets/contact-label' + index + '.svg';
   image.alt = ['邮箱', '电话 / VX', '社交'][index] + '：' + value;
   button.title = '复制 ' + value;
   button.append(image);
@@ -142,7 +142,7 @@ async function enterHome() {
   const product = $('.robert');
   const designer = $('.classoi');
   await Promise.allSettled([product.decode(), designer.decode()]);
-  if (cursorsShown || document.body.dataset.page !== 'home') return;
+  if (cursorsShown || document.body.classList.contains('intro-pending') || document.body.dataset.page !== 'home') return;
   cursorsShown = true;
   document.body.classList.add('cursors-ready');
   if (reduceMotion.matches) return;
@@ -171,7 +171,7 @@ function navigate() {
   window.scrollTo(0,0);
   scheduleFade();
 }
-const fadeItems = [...document.querySelectorAll('#work h2, .project-caption, .grid button, .bio, .contacts button, .pink')];
+const fadeItems = [...document.querySelectorAll('#work h2, .project-caption, .grid button, .bio, .pink')];
 let fadeFrame;
 const portrait = $('.portrait');
 if (!reduceMotion.matches) {
@@ -415,3 +415,5 @@ if (linkedGallery !== undefined) {
   navigate();
   cards[linkedGallery].click();
 }
+
+document.addEventListener('intro:complete', () => { if (document.body.dataset.page === 'home') enterHome(); });

@@ -253,3 +253,9 @@ html.theme-revealing::view-transition {
   background: linear-gradient(155deg, var(--sweep-color-0), var(--sweep-color-1) 42%, var(--sweep-color-2) 74%, var(--sweep-color-0));
   background-size: 180% 180%;
 }
+
+.creator-cursor{height:auto;aspect-ratio:139.347/75.269;container-type:inline-size}
+.creator-stage{position:absolute;width:139.347px;height:75.269px;transform-origin:0 0;scale:calc(100cqw / 139.347px)}
+.creator-arrow{position:absolute;left:0;top:0;width:34.975px;height:35.045px;display:grid;place-items:center}
+.creator-arrow img{transform:rotate(133.29deg) scaleY(-1)}
+.creator-pill{position:absolute;left:34.98px;top:35.04px;width:104.367px;height:40.229px;border-radius:20.115px;background:#ef76cb;color:#fff;display:grid;place-items:center;font:400 20px Montserrat,sans-serif;white-space:nowrap}
